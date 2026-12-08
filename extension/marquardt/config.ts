@@ -50,11 +50,13 @@ function readConfigFile(path: string, warn: (message: string) => void): ConfigFi
     const record = parsed as Record<string, unknown>;
     let trackJudgeCallFormat: JudgeCallTrackingFormat | undefined;
     if (Object.hasOwn(record, "trackJudgeCallFormat")) {
-      if (record.trackJudgeCallFormat === "github-copilot") {
-        trackJudgeCallFormat = record.trackJudgeCallFormat;
+      if (record.trackJudgeCallFormat === "agentsview-direct-api" ||
+          record.trackJudgeCallFormat === "github-copilot") {
+        // Keep existing opt-ins working without continuing to log conversation bodies.
+        trackJudgeCallFormat = "agentsview-direct-api";
       } else {
         warn(
-          `invalid trackJudgeCallFormat in ${path}: expected \"github-copilot\"; value ignored`,
+          `invalid trackJudgeCallFormat in ${path}: expected \"agentsview-direct-api\"; value ignored`,
         );
       }
     }

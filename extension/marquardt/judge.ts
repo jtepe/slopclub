@@ -116,7 +116,13 @@ export function createJudge(
       );
       if (trackingFormat) {
         try {
-          trackJudgeCall(trackingFormat, { cwd: ctx.cwd, prompt, response, startedAt });
+          trackJudgeCall({
+            cwd: ctx.cwd,
+            provider: response.provider,
+            model: response.responseModel ?? response.model,
+            usage: response.usage,
+            startedAt,
+          });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           ctx.ui.notify(`could not track judge call: ${message}`, "warning");

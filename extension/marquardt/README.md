@@ -92,7 +92,7 @@ the most restrictive reading. All keys are optional:
   "deny": ["sudo .*", "rm -rf /.*"],
   "protectedPaths": [".env", "secrets/"],
   "judgeModel": "provider/model-id",
-  "trackJudgeCallFormat": "github-copilot"
+  "trackJudgeCallFormat": "agentsview-direct-api"
 }
 ```
 
@@ -104,10 +104,18 @@ different provider. The model must be text-capable and available. Project
 scope overrides user scope. If it is missing or unavailable, manual judge
 consultation remains unavailable while normal list classification is unchanged.
 
-Set `trackJudgeCallFormat` to `"github-copilot"` to opt into writing judge calls
-as Copilot CLI sessions under `~/.copilot/session-state/`, where Agentsview can
-include their token usage and cost. Invalid values issue a warning and are
-ignored; tracking remains disabled when neither scope has a valid value.
+### `trackJudgeCallFormat`
+
+Set this to `"agentsview-direct-api"` to opt into exporting judge token usage
+for AgentsView v0.48.0 or later. Each call writes one JSONL record file
+under `~/.agentsview/direct-api/` (or `DIRECT_API_DIR` when set).
+The files contain model, provider, working directory, timestamps, and token
+counts, but no prompts or replies. AgentsView estimates costs from its catalog.
+
+Existing `"github-copilot"` settings are accepted as an alias for the new
+format; no new Copilot session files are created. Existing logs are left alone.
+Custom AgentsView source directories must match the export directory. Invalid
+values warn and are ignored; tracking stays off when neither scope opts in.
 
 ### `allow` / `humanReview` / `deny`
 

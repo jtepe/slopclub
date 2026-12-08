@@ -17,9 +17,14 @@ function projectWithConfig(t: TestContext, config: unknown): string {
   return project;
 }
 
-test("GitHub Copilot judge tracking can be enabled in project config", (t) => {
-  const project = projectWithConfig(t, { trackJudgeCallFormat: "github-copilot" });
-  assert.equal(loadGuardConfig(project, undefined, join(project, "absent-user-config.json")).trackJudgeCallFormat, "github-copilot");
+test("judge tracking is opt-in and accepts both the native format and the legacy alias", (t) => {
+  for (const format of [undefined, "agentsview-direct-api", "github-copilot"]) {
+    const project = projectWithConfig(t, { trackJudgeCallFormat: format });
+    const warnings: string[] = [];
+    const config = loadGuardConfig(project, (msg) => warnings.push(msg), join(project, "absent-user-config.json"));
+    assert.equal(config.trackJudgeCallFormat, format && "agentsview-direct-api");
+    assert.deepEqual(warnings, []);
+  }
 });
 
 test("invalid judge tracking formats warn and disable tracking without user config", (t) => {
@@ -40,7 +45,7 @@ test("an invalid project tracking format falls back to valid user config", (t) =
 
   assert.equal(
     loadGuardConfig(project, (message) => warnings.push(message), userConfigPath).trackJudgeCallFormat,
-    "github-copilot",
+    "agentsview-direct-api",
   );
   assert.equal(warnings.length, 1);
 });
